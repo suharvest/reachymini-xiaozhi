@@ -67,6 +67,37 @@ class WakeWordConfig:
 
 
 @dataclass
+class DoaPluginConfig:
+    """DOA (Direction of Arrival) tracking plugin settings."""
+    enabled: str = "auto"  # "auto" | "true" | "false"
+    poll_interval: float = 0.1
+    smoothing: float = 0.3
+    max_yaw: float = 30.0
+    no_speech_timeout: float = 3.0
+
+
+@dataclass
+class FaceTrackerPluginConfig:
+    """Hailo NPU face tracking plugin settings."""
+    enabled: str = "auto"  # "auto" | "true" | "false"
+    hef_path: str = "~/hailo_models/scrfd_10g.hef"
+    confidence_threshold: float = 0.5
+    max_yaw: float = 25.0
+    max_pitch: float = 15.0
+    smoothing_alpha: float = 0.3
+    deadzone: float = 0.02
+    face_lost_delay: float = 2.0
+    camera_index: int = 0
+
+
+@dataclass
+class PluginsConfig:
+    """Plugin configuration."""
+    doa: DoaPluginConfig = field(default_factory=DoaPluginConfig)
+    face_tracker: FaceTrackerPluginConfig = field(default_factory=FaceTrackerPluginConfig)
+
+
+@dataclass
 class BridgeConfig:
     """Top-level bridge configuration."""
     # Protocol selection: "mqtt" (MQTT+UDP, preferred) or "websocket"
@@ -76,6 +107,7 @@ class BridgeConfig:
     audio: AudioConfig = field(default_factory=AudioConfig)
     motion: MotionConfig = field(default_factory=MotionConfig)
     wake_word: WakeWordConfig = field(default_factory=WakeWordConfig)
+    plugins: PluginsConfig = field(default_factory=PluginsConfig)
     log_level: str = "INFO"
 
     @classmethod
@@ -108,6 +140,16 @@ class BridgeConfig:
             for k, v in data["wake_word"].items():
                 if hasattr(config.wake_word, k):
                     setattr(config.wake_word, k, v)
+        if "plugins" in data:
+            plugins_data = data["plugins"]
+            if "doa" in plugins_data:
+                for k, v in plugins_data["doa"].items():
+                    if hasattr(config.plugins.doa, k):
+                        setattr(config.plugins.doa, k, v)
+            if "face_tracker" in plugins_data:
+                for k, v in plugins_data["face_tracker"].items():
+                    if hasattr(config.plugins.face_tracker, k):
+                        setattr(config.plugins.face_tracker, k, v)
         if "log_level" in data:
             config.log_level = data["log_level"]
 

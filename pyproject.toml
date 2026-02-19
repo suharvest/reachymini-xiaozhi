@@ -25,11 +25,14 @@ mqtt = [
 doa = [
     "pyusb>=1.2",
 ]
+hailo = [
+    "opencv-python>=4.8",
+]
 wake_word = [
     "sherpa-onnx>=1.10",
 ]
 all = [
-    "reachy-mini-xiaozhi-bridge[mqtt,doa,wake_word]",
+    "reachy-mini-xiaozhi-bridge[mqtt,doa,hailo,wake_word]",
 ]
 
 [project.scripts]

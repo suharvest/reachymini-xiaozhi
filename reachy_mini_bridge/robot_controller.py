@@ -196,6 +196,19 @@ class RobotController:
         except Exception as e:
             logger.debug(f"set_head_yaw error: {e}")
 
+    def set_head_pose(self, yaw: float, pitch: float = 0.0):
+        """Set head yaw and pitch for real-time tracking.
+
+        Uses set_target() for low-latency updates (suitable for ~10-25Hz).
+        """
+        if not HAS_REACHY or not self._mini:
+            return
+        try:
+            head_pose = create_head_pose(yaw=yaw, pitch=pitch, degrees=True)
+            self._mini.set_target(head=head_pose)
+        except Exception as e:
+            logger.debug(f"set_head_pose error: {e}")
+
     def look_neutral(self):
         """Return to neutral position."""
         self.execute_expression(

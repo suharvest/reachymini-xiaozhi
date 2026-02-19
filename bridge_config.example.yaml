@@ -54,14 +54,15 @@ motion:
   # Enable emotion -> robot movement mapping
   enable_emotions: true
 
-  # --- Head tracking (look toward speaker using XVF3800 DOA) ---
-  # Requires: Seeed ReSpeaker XVF3800 connected via USB + pyusb installed
+  # --- Head tracking fusion settings ---
+  # These control how the fused tracking target is applied to the robot head.
+  # Individual tracking sources (DOA, face) are configured in the plugins section.
   enable_head_tracking: false
   # Maximum head yaw angle in degrees (clamped to this range)
   head_tracking_max_yaw: 30.0
   # Smoothing factor (0.0 = very smooth/slow, 1.0 = instant/jittery)
   head_tracking_smoothing: 0.3
-  # How often to read DOA, in seconds (0.1 = 10 Hz)
+  # How often to apply fused tracking, in seconds (0.1 = 10 Hz)
   head_tracking_poll_interval: 0.1
   # Seconds of silence before head returns to neutral
   head_tracking_no_speech_timeout: 3.0
@@ -90,6 +91,38 @@ wake_word:
   model_dir: ""
   # Detection sensitivity (0.0 - 1.0, higher = more false positives)
   sensitivity: 0.5
+
+# --- Plugin configuration ---
+# Each plugin can be set to:
+#   "auto"  - auto-detect hardware, skip if unavailable (default)
+#   "true"  - required, fail if hardware missing
+#   "false" - always disabled
+plugins:
+  # DOA (Direction of Arrival) tracking via XVF3800 mic array
+  doa:
+    enabled: "auto"
+    poll_interval: 0.1
+    smoothing: 0.3
+    max_yaw: 30.0
+    no_speech_timeout: 3.0
+
+  # Face tracking via Hailo 8 NPU (SCRFD model)
+  face_tracker:
+    enabled: "auto"
+    # Path to compiled SCRFD HEF model
+    hef_path: "~/hailo_models/scrfd_10g.hef"
+    confidence_threshold: 0.5
+    # Max head movement range for face tracking
+    max_yaw: 25.0
+    max_pitch: 15.0
+    # EMA smoothing factor (0=smooth, 1=instant)
+    smoothing_alpha: 0.3
+    # Ignore movements smaller than this (normalized coords)
+    deadzone: 0.02
+    # Seconds before "face lost" triggers neutral
+    face_lost_delay: 2.0
+    # Camera device index (0 = default camera)
+    camera_index: 0
 
 # Logging level: DEBUG, INFO, WARNING, ERROR
 log_level: "INFO"
